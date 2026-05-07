@@ -13,10 +13,17 @@ impl FusionOffset {
     /// Arguments:
     /// `sample_rate` samplerate in Hz.
     /// 
-    pub fn new(sample_rate: f32) -> Self {
+    pub fn new(sample_rate: f32, stationary_threshold: Option<f32>, stationary_period: Option<f32>) -> Self {
         let mut bias = MaybeUninit::uninit();
         let mut setting = unsafe {sys::fusionBiasDefaultSettings};
         setting.sampleRate = sample_rate;
+        if let Some(threshold) = stationary_threshold {
+            setting.stationaryThreshold = threshold;
+        }
+
+        if let Some(period) = stationary_period {
+            setting.stationaryPeriod = period;
+        }
 
         unsafe {
             sys::FusionBiasInitialise(bias.as_mut_ptr());
