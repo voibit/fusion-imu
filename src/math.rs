@@ -1,13 +1,27 @@
+use core::ops::{Deref,DerefMut};
+
 use fusion_imu_sys as sys;
 
 
-/// 3D vector.
-#[allow(missing_docs)]
-#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+/// Three-component `f32` vector (x, y, z).
+#[derive(Debug, Default, Clone, Copy, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub struct Vector3([f32;3]);
+pub struct Vector3(pub [f32; 3]);
 
+impl Deref for Vector3 {
+    type Target = [f32; 3];
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl DerefMut for Vector3 {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.0
+    }
+}
 
 /// 3x3 matrix in row-major order.
 /// #[allow(missing_docs)]
@@ -16,16 +30,24 @@ pub struct Vector3([f32;3]);
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct Matrix3([f32;9]);
  
-
+/// Creates a vector from an `[x, y, z]` array.
 impl From<[f32;3]> for Vector3 {
     fn from(value: [f32;3]) -> Self {
         Self(value)
     }
 }
 
+/// Creates a vector from an `[x, y, z]` array.
 impl From<&[f32;3]> for Vector3 {
     fn from(value: &[f32;3]) -> Self {
         Self(*value)
+    }
+}
+
+/// Converts the vector into an `[x, y, z]` array.
+impl From<Vector3> for [f32; 3] {
+    fn from(v: Vector3) -> Self {
+        v.0
     }
 }
 
